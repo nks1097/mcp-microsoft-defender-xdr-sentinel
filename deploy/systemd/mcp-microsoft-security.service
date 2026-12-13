@@ -1,0 +1,29 @@
+[Unit]
+Description=MCP-Microsoft-Security Enterprise SOC MCP Server (Streamable HTTP)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mcpsec
+Group=mcpsec
+WorkingDirectory=/opt/mcp-microsoft-security
+EnvironmentFile=/etc/mcp-microsoft-security/mcp.env
+ExecStart=/opt/mcp-microsoft-security/.venv/bin/mcp-microsoft-security
+Restart=on-failure
+RestartSec=5
+
+# Systemd Security Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/mcp-microsoft-security
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

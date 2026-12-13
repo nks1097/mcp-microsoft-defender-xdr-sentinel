@@ -1,0 +1,100 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-microsoft-security"
+version = "1.0.0"
+description = "Enterprise read-only Model Context Protocol (MCP) server for Microsoft Defender XDR, Defender for Endpoint, Sentinel, Graph Security, Threat Intelligence, and Azure Monitor Log Analytics."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [
+    { name = "Security Operations Engineering" },
+]
+keywords = [
+    "mcp",
+    "model-context-protocol",
+    "microsoft-security",
+    "defender-xdr",
+    "defender-for-endpoint",
+    "microsoft-sentinel",
+    "microsoft-graph",
+    "soc",
+    "threat-intelligence",
+    "kql",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+]
+dependencies = [
+    "mcp>=1.6.0,<2.0.0",
+    "msal>=1.31.0,<2.0.0",
+    "httpx>=0.28.0,<1.0.0",
+    "pydantic>=2.10.0,<3.0.0",
+    "pydantic-settings>=2.7.0,<3.0.0",
+    "python-dotenv>=1.0.1,<2.0.0",
+    "cryptography>=44.0.0,<47.0.0",
+]
+
+[project.scripts]
+mcp-microsoft-security = "mcp_microsoft_security.server:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0,<9.0.0",
+    "pytest-asyncio>=0.25.0,<1.0.0",
+    "pytest-cov>=6.0.0,<7.0.0",
+    "respx>=0.22.0,<1.0.0",
+    "ruff>=0.9.0,<1.0.0",
+    "mypy>=1.14.0,<2.0.0",
+    "pip-audit>=2.7.0,<3.0.0",
+]
+
+[tool.uv]
+package = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcp_microsoft_security"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "S", "RUF"]
+ignore = [
+    "S101",  # Allow assert in tests
+    "S104",  # Binding awareness handled in config
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S105", "S106", "S108"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+strict_equality = true
+ignore_missing_imports = true
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "integration: live integration tests requiring real Microsoft Entra ID credentials (deselected unless RUN_INTEGRATION_TESTS=true)",
+]
+addopts = "-ra"

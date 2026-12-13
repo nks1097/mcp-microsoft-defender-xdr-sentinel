@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "develop"]
+  pull_request:
+    branches: ["main", "develop"]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-and-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: uv sync --python ${{ matrix.python-version }}
+
+      - name: Validate project structure
+        run: |
+          test -f pyproject.toml
+          test -f .env.example
+          test -f README.md
+          test -f SECURITY.md
+          test -d src/mcp_microsoft_security/auth
+          test -d src/mcp_microsoft_security/connectors
+          test -d src/mcp_microsoft_security/tools
+          test -d src/mcp_microsoft_security/security
+          test -d src/mcp_microsoft_security/services
+          test -d src/mcp_microsoft_security/utils
+          test -d tests/unit
+
+      - name: Lint with Ruff
+        run: uv run ruff check src tests scripts
+
+      - name: Type-check with MyPy
+        run: uv run mypy src
+
+      - name: Run unit test suite (offline, mocked)
+        env:
+          RUN_INTEGRATION_TESTS: "false"
+        run: uv run pytest -v -m "not integration" --cov=mcp_microsoft_security --cov-report=term-missing

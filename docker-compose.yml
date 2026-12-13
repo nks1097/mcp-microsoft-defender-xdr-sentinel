@@ -1,0 +1,27 @@
+services:
+  mcp-microsoft-security:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mcp-microsoft-security:1.0.0
+    container_name: mcp-microsoft-security
+    env_file:
+      - .env
+    environment:
+      MCP_TRANSPORT: ${MCP_TRANSPORT:-stdio}
+      MCP_HOST: ${MCP_HOST:-127.0.0.1}
+      MCP_PORT: ${MCP_PORT:-8000}
+      LOG_FILE_PATH: /app/logs/server.log
+      AUDIT_LOG_FILE_PATH: /app/logs/audit.jsonl
+    volumes:
+      - ./logs:/app/logs
+    stdin_open: true
+    tty: false
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: "no"
