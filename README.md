@@ -46,7 +46,7 @@ Documentação técnica detalhada: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ---
 
-## 3. Funcionalidades (32 Ferramentas MCP)
+## 3. Funcionalidades (36 Ferramentas MCP)
 
 | Categoria | Ferramentas |
 |---|---|
@@ -91,18 +91,70 @@ Guia completo de instalação (Windows, Linux e Docker): [docs/INSTALLATION.md](
 
 ---
 
-## 6. Configuração (.env)
+## 6. Configuração (`.env`) e Onboarding Corporativo
 
 Edite o arquivo `.env` com os identificadores do seu tenant Microsoft. **Nunca insira segredos em código ou arquivos de configuração do cliente MCP.**
 
-Variáveis principais:
+### 6.1. Dados obrigatórios para autenticação Microsoft
 
-- `AZURE_TENANT_ID`: ID do Tenant no Microsoft Entra ID (UUID).
-- `AZURE_CLIENT_ID`: Application (client) ID do App Registration (UUID).
-- `AZURE_CLIENT_SECRET`: Client Secret (ambientes controlados/desenvolvimento) **ou** configure autenticação por certificado (`AZURE_CLIENT_CERT_PATH` + `AZURE_CLIENT_CERT_THUMBPRINT`, recomendada para produção).
-- `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`, `SENTINEL_WORKSPACE_ID`, `SENTINEL_WORKSPACE_NAME`: Coordenadas do Microsoft Sentinel e Log Analytics.
-- `ENABLE_READ_ONLY=true`: Obrigatório na versão 1.0.0.
-- `ENABLE_AUDIT_LOG=true`: Ativa registro estruturado de auditoria.
+| Variável | O que preencher | Onde obter |
+|---|---|---|
+| `AZURE_TENANT_ID` | ID do locatário (Tenant ID) | Microsoft Entra ID → Visão geral |
+| `AZURE_CLIENT_ID` | ID do aplicativo (Application / Client ID) | Entra ID → Registros de aplicativo → seu aplicativo |
+| `AZURE_CLIENT_SECRET` | Valor do segredo do aplicativo | Entra ID → Certificados e segredos → Segredos do cliente |
+
+> **Atenção:** o `AZURE_CLIENT_SECRET` é o **valor** do segredo (*Value*), não o identificador (*Secret ID*).
+
+É possível utilizar certificado em vez de Client Secret:
+
+| Variável | O que preencher |
+|---|---|
+| `AZURE_CLIENT_CERT_PATH` | Caminho local da chave privada PEM do certificado utilizado pela aplicação |
+| `AZURE_CLIENT_CERT_THUMBPRINT` | Impressão digital (Thumbprint) do certificado |
+| `AZURE_CLIENT_CERT_PASSWORD` | Senha do certificado, caso a chave privada seja protegida |
+
+Use Client Secret ou certificado. **Para produção, prefira certificado.**
+
+### 6.2. Dados necessários para Microsoft Sentinel
+
+Para habilitar a integração completa com Sentinel e Log Analytics:
+
+| Variável | O que preencher | Onde obter |
+|---|---|---|
+| `AZURE_SUBSCRIPTION_ID` | ID da assinatura Azure | Portal Azure → Assinaturas |
+| `AZURE_RESOURCE_GROUP` | Nome do Resource Group | Workspace do Sentinel |
+| `SENTINEL_WORKSPACE_ID` | ID do Workspace (GUID) | Log Analytics Workspace → Visão geral |
+| `SENTINEL_WORKSPACE_NAME` | Nome do Workspace | Log Analytics Workspace |
+| `SENTINEL_API_VERSION` | Versão da API Sentinel | Manter padrão do projeto (`2025-09-01`) |
+
+> Sem `SENTINEL_WORKSPACE_ID`, as consultas KQL do Sentinel e Log Analytics não estarão disponíveis. Sem os dados de assinatura, Resource Group e nome do Workspace, operações da API ARM do Sentinel (como regras analíticas e entidades via ARM) ficam indisponíveis.
+
+### 6.3. Configurações operacionais e de segurança do MCP
+
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `MCP_SERVER_NAME` | `MCP-Microsoft-Security` | Nome do servidor exibido no handshake MCP |
+| `MCP_TRANSPORT` | `stdio` | Transporte (`stdio` local ou `streamable-http` interno) |
+| `ENABLE_READ_ONLY` | `true` | Obrigatório na v1; bloqueia operações de escrita/alteração |
+| `ENABLE_AUDIT_LOG` | `true` | Ativa registro estruturado de auditoria (com redação de segredos) |
+| `LOG_LEVEL` | `INFO` | Nível de log operacional (`DEBUG`, `INFO`, `WARNING`, `ERROR`) |
+| `REQUEST_TIMEOUT` | `30` | Timeout HTTP em segundos (`1`–`300`) |
+| `MAX_RETRIES` | `3` | Tentativas em caso de HTTP 429 / 5xx (`0`–`10`) |
+| `MAX_RESULTS` | `100` | Limite máximo de registros por consulta (`1`–`1000`) |
+| `DEFENDER_API_AUDIENCE` | `https://api.security.microsoft.com/.default` | Audience do Defender for Endpoint (ou legado `api.securitycenter.microsoft.com`) |
+
+### 6.4. Permissões que a empresa precisa conceder
+
+Preencher o `.env` não é suficiente. O aplicativo precisa receber permissões no ambiente Microsoft do cliente:
+
+| Plataforma | Permissões / funções necessárias |
+|---|---|
+| **Microsoft Graph / Defender XDR** | `SecurityAlert.Read.All`, `SecurityIncident.Read.All`, `ThreatHunting.Read.All`, `ThreatIntelligence.Read.All` |
+| **Defender for Endpoint** | `Machine.Read.All`, `Alert.Read.All`, `Vulnerability.Read.All`, `SecurityRecommendation.Read.All`, `Score.Read.All`, `Ti.Read.All` |
+| **Sentinel / Log Analytics** | Azure RBAC `Log Analytics Reader` |
+| **Sentinel / Azure Resource Manager** | Azure RBAC `Microsoft Sentinel Reader` *(e `Workbook Contributor` caso publique Workbooks via ARM CLI)* |
+
+> As permissões de aplicação devem receber **consentimento administrativo (Admin Consent)** quando aplicável. O Azure RBAC deve ser concedido no escopo adequado, preferencialmente no Workspace ou Resource Group necessário.
 
 Valide a configuração antes de iniciar:
 

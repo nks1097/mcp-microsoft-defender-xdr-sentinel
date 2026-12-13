@@ -2,6 +2,32 @@
 
 Configuration is loaded via `pydantic-settings` from environment variables or `.env` (or the file pointed to by `MCP_ENV_FILE`).
 
+## Quick Onboarding Checklist (Where to Find Each Value)
+
+### 1. Required Microsoft Entra ID Authentication
+- `AZURE_TENANT_ID`: Microsoft Entra ID → **Overview** (Tenant ID).
+- `AZURE_CLIENT_ID`: Entra ID → **App registrations** → your app (Application/Client ID).
+- `AZURE_CLIENT_SECRET`: Entra ID → **Certificates & secrets** → **Client secrets** (**Value**, *not* Secret ID).
+- **Production alternative (recommended)**: `AZURE_CLIENT_CERT_PATH` (PEM private key) + `AZURE_CLIENT_CERT_THUMBPRINT` (+ optional `AZURE_CLIENT_CERT_PASSWORD`).
+
+### 2. Required Microsoft Sentinel & Log Analytics Coordinates
+- `AZURE_SUBSCRIPTION_ID`: Azure Portal → **Subscriptions**.
+- `AZURE_RESOURCE_GROUP`: Resource Group hosting the Sentinel workspace.
+- `SENTINEL_WORKSPACE_ID`: Log Analytics Workspace → **Overview** (Workspace ID / GUID; required for Sentinel KQL).
+- `SENTINEL_WORKSPACE_NAME`: Log Analytics Workspace name (required for ARM REST endpoints).
+- `SENTINEL_API_VERSION`: Keep default (`2025-09-01`).
+
+### 3. MCP Operational & Security Controls
+- Keep `ENABLE_READ_ONLY=true` and `ENABLE_AUDIT_LOG=true`.
+- Default transport is `MCP_TRANSPORT=stdio`; tune `REQUEST_TIMEOUT`, `MAX_RETRIES`, `MAX_RESULTS`, and `LOG_LEVEL` as needed.
+
+### 4. Required Enterprise Permissions (Grant Admin Consent + Azure RBAC)
+- **Microsoft Graph / Defender XDR (Application)**: `SecurityAlert.Read.All`, `SecurityIncident.Read.All`, `ThreatHunting.Read.All`, `ThreatIntelligence.Read.All`.
+- **Defender for Endpoint (Application)**: `Machine.Read.All`, `Alert.Read.All`, `Vulnerability.Read.All`, `SecurityRecommendation.Read.All`, `Score.Read.All`, `Ti.Read.All`.
+- **Sentinel / Log Analytics (Azure RBAC)**: `Log Analytics Reader` and `Microsoft Sentinel Reader` scoped to the Workspace or Resource Group (plus `Workbook Contributor` only if deploying Workbooks via ARM CLI).
+
+---
+
 ## Environment Variables
 
 | Variable | Required | Default | Description |
