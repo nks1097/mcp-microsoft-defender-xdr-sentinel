@@ -436,8 +436,8 @@ Guias aprofundados: [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md) e [docs/PER
 
 ```ini
 # --- Microsoft Entra ID -------------------------------------------------------
-AZURE_TENANT_ID=11111111-1111-1111-1111-111111111111
-AZURE_CLIENT_ID=aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
+AZURE_TENANT_ID=SEU-ID
+AZURE_CLIENT_ID=SEU-ID
 
 # Opção A: Client Secret (copie o VALUE do portal, nunca o Secret ID)
 AZURE_CLIENT_SECRET=coloque_aqui_o_VALUE_do_client_secret
@@ -448,10 +448,10 @@ AZURE_CLIENT_CERT_THUMBPRINT=
 AZURE_CLIENT_CERT_PASSWORD=
 
 # --- Microsoft Sentinel & Log Analytics (deixe vazio se usar apenas Defender) --
-AZURE_SUBSCRIPTION_ID=22222222-2222-2222-2222-222222222222
-AZURE_RESOURCE_GROUP=rg-soc-producao
-SENTINEL_WORKSPACE_ID=33333333-3333-3333-3333-333333333333
-SENTINEL_WORKSPACE_NAME=law-soc-producao
+AZURE_SUBSCRIPTION_ID=SEU-ID
+AZURE_RESOURCE_GROUP=SEU-GRUPO
+SENTINEL_WORKSPACE_ID=SEU-ID
+SENTINEL_WORKSPACE_NAME=SEU-WORKSPACE
 SENTINEL_API_VERSION=2025-09-01
 
 # --- Microsoft Defender for Endpoint ------------------------------------------
