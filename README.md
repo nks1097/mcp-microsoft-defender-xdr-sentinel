@@ -1,5 +1,7 @@
 # MCP Microsoft Defender XDR & Sentinel
 
+[![CI](https://github.com/nks1097/mcp-microsoft-defender-xdr-sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/nks1097/mcp-microsoft-defender-xdr-sentinel/actions/workflows/ci.yml)
+[![Security Checks](https://github.com/nks1097/mcp-microsoft-defender-xdr-sentinel/actions/workflows/security.yml/badge.svg)](https://github.com/nks1097/mcp-microsoft-defender-xdr-sentinel/actions/workflows/security.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%20%7C%203.12%2B-blue.svg)](https://www.python.org/)
 [![MCP SDK](https://img.shields.io/badge/MCP%20SDK-1.6%2B-green.svg)](https://modelcontextprotocol.io/)
 [![Modo Operacional](https://img.shields.io/badge/SOC-Read--Only%20Strict-critical.svg)](SECURITY.md)
