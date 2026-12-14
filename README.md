@@ -223,8 +223,13 @@ Siga os **5 passos** abaixo exatamente na ordem apresentada para registrar o apl
    - **Redirect URI**: **deixe em branco** (o servidor autentica como serviço/daemon via *OAuth 2.0 Client Credentials*).
 5. Clique em **Register** (*Registrar*).
 6. Você será direcionado para a tela **Overview** (*Visão geral*) do aplicativo. Copie os dois códigos UUID exibidos no topo para o seu `.env`:
-   - **Directory (tenant) ID** → cole em `AZURE_TENANT_ID`
-   - **Application (client) ID** → cole em `AZURE_CLIENT_ID`
+   - **Directory (tenant) ID** / **ID do diretório (locatário)** → cole em `AZURE_TENANT_ID`
+   - **Application (client) ID** / **ID do aplicativo (cliente)** → cole em `AZURE_CLIENT_ID`
+
+> [!NOTE]
+> O **Object ID** (*ID do Objeto*) exibido nessa página identifica o objeto de registro do aplicativo no diretório e **não** deve ser utilizado como `AZURE_CLIENT_ID`.
+
+![Microsoft Entra ID App Registration](docs/images/02-entra-app-registration.png)
 
 ---
 
@@ -242,6 +247,8 @@ Escolha **uma** das duas opções abaixo (em produção, o código prioriza auto
 > **ERRO MAIS COMUM (`AADSTS7000215`):** Após clicar em *Add*, o portal exibirá duas colunas: **Value** (*Valor*) e **Secret ID** (*ID do segredo*).
 > - Copie imediatamente a coluna **Value** e cole em `AZURE_CLIENT_SECRET` no `.env` (o *Value* nunca mais será exibido após sair da tela!).
 > - **NUNCA copie a coluna `Secret ID`** (que possui formato UUID `xxxxxxxx-xxxx-...`). Colar o *Secret ID* no `.env` resultará em falha de autenticação HTTP 401.
+
+![Microsoft Entra ID Client Secret](docs/images/03-client-secret.png)
 
 #### Opção 2B — Certificado X.509 (Recomendado para Produção)
 
@@ -331,7 +338,9 @@ Remove-Item ".\mcp-client-temp.pfx" -Force
 
 1. De volta à lista de **API permissions**, clique no botão **`✔ Grant admin consent for <Nome do Seu Tenant>`** (*Conceder consentimento do administrador para...*) *(requer perfil Global Administrator, Privileged Role Administrator ou Application Administrator com privilégio de consentimento)*.
 2. Confirme clicando em **Yes** (*Sim*).
-3. Confira se **todas** as permissões configuradas exibem o selo verde **`Granted for <Seu Tenant>`** na coluna **Status**. *(Caso apareça uma permissão padrão `User.Read` Delegated criada automaticamente pelo portal, você pode mantê-la ou removê-la — ela não é utilizada).*
+3. Confira se **todas** as permissões configuradas exibem o selo verde **`Granted for <Seu Tenant>`** (*Concedido para...*) na coluna **Status**. *(Caso apareça `User.Read` como permissão delegada criada automaticamente pelo portal, ela não substitui as permissões de aplicação utilizadas pelo MCP e não é necessária para o servidor).*
+
+![Microsoft Entra API Permissions](docs/images/05-api-permissions.jpg)
 
 ---
 
@@ -351,11 +360,18 @@ Remove-Item ".\mcp-client-temp.pfx" -Force
    - **`Microsoft Sentinel Reader`** *(Leitor do Microsoft Sentinel)* — **Obrigatório** para listar incidentes, entidades e regras analíticas via API ARM.
    - **`Workbook Reader`** *(Opcional)* — Recomendado caso utilize `check_workbook_publish_readiness` para inspecionar Workbooks compartilhados no Resource Group *(atribua no escopo do **Resource Group** do Workspace)*.
 6. Para atribuir cada papel:
-   - Selecione o papel na lista e clique em **Next** (*Avançar*).
-   - Em **Assign access to**, mantenha **User, group, or service principal**.
-   - Clique em **+ Select members** (*Selecionar membros*).
-   - Na caixa de busca à direita, **digite o nome exato do seu App Registration** (ex.: `mcp-microsoft-security-readonly`) — *aplicativos/Service Principals só aparecem quando pesquisados pelo nome*.
-   - Clique sobre o aplicativo listado, clique em **Select** e depois em **Review + assign** (*Examinar + atribuir*).
+   - Na aba **Função**, pesquise por `Sentinel` (ou `Log Analytics`) e selecione **`Leitor do Microsoft Sentinel`** (*Microsoft Sentinel Reader*) — **não** selecione papéis administrativos como *Contribuidor do Microsoft Sentinel*. Clique em **Next** (*Seguinte*).
+
+![Azure RBAC - Sentinel Reader Role](docs/images/08-azure-rbac-sentinel-role.png)
+
+   - Em **Assign access to** (*Atribuir acesso a*), mantenha **User, group, or service principal** (*Utilizador, grupo ou principal de serviço*).
+   - Clique em **+ Select members** (*Selecionar membros*), **digite o nome exato do seu App Registration** (ex.: `MCP-Microsoft-Security`), selecione o Service Principal correspondente e clique em **Review + assign** (*Rever + atribuir*).
+
+![Azure RBAC - Select Service Principal](docs/images/07-azure-rbac-select-member.png)
+
+7. Confirme na lista **Atribuições de funções** (*Role assignments*) do Workspace que o aplicativo aparece como **Principal de serviço** com a função atribuída:
+
+![Azure RBAC - Workspace IAM](docs/images/06-azure-rbac-workspace.png)
 
 *(Nota: o Azure RBAC pode levar de **2 a 5 minutos** para propagar após a atribuição. O papel **`Workbook Contributor`** NÃO é necessário para o servidor MCP, sendo exigido apenas para o administrador ou pipeline que optar por publicar o Workbook via Azure CLI `az deployment group create`).*
 
@@ -363,7 +379,9 @@ Remove-Item ".\mcp-client-temp.pfx" -Force
 
 ### Passo 5: Copiar os Identificadores do Azure e do Sentinel Workspace
 
-Ainda no **Portal Azure** (`https://portal.azure.com`), dentro do seu **Log Analytics Workspace**, clique em **Overview** (*Visão geral*) no menu lateral esquerdo e copie os 4 valores abaixo para o `.env`:
+Ainda no **Portal Azure** (`https://portal.azure.com`), dentro do seu **Log Analytics Workspace**, clique em **Overview** (*Visão geral* / *Descrição geral*) no menu lateral esquerdo e copie os 4 valores abaixo para o `.env`:
+
+![Microsoft Sentinel Log Analytics Workspace](docs/images/01-sentinel-workspace.png)
 
 | Variável no `.env` | Campo na tela *Overview* do Log Analytics Workspace | Formato Esperado |
 |---|---|---|
@@ -430,6 +448,8 @@ Guias aprofundados: [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md) e [docs/PER
 ---
 
 ### 6.2. Exemplo de `.env` Preenchido (Com UUIDs Fictícios de Referência)
+
+![Environment Configuration](docs/images/04-env-configuration.png)
 
 > [!IMPORTANT]
 > As variáveis `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_SUBSCRIPTION_ID` e `SENTINEL_WORKSPACE_ID` passam por validação estrita de formato UUID (`xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`). Se você não for utilizar uma variável opcional, **deixe-a totalmente em branco após o `=`** (nunca escreva textos como `<meu-id>` ou `nao-usado`).
