@@ -73,7 +73,7 @@ Clientes MCP (Antigravity IDE / LM Studio / Claude Desktop / Cursor / VS Code)
          Connectors Layer                      TokenManager (MSAL)
   ┌─────────────────┴─────────────────┐   (4 caches OAuth 2.0 independentes)
   │ Graph / Defender XDR & Graph TI   │◄── https://graph.microsoft.com/.default
-  │ Microsoft Defender for Endpoint   │◄── https://api.security.microsoft.com/.default
+  │ Microsoft Defender for Endpoint   │◄── https://api.securitycenter.microsoft.com/.default
   │ Azure Monitor / Log Analytics KQL │◄── https://api.loganalytics.io/.default
   │ Sentinel ARM & Workbooks Readiness│◄── https://management.azure.com/.default
   └───────────────────────────────────┘
@@ -111,7 +111,7 @@ Caso sua estação ou servidor opere atrás de proxy ou firewall corporativo, li
 
 - `https://login.microsoftonline.com` — Emissão de tokens OAuth 2.0 (Microsoft Entra ID)
 - `https://graph.microsoft.com` — Microsoft Graph Security API v1.0 (Defender XDR & Graph TI)
-- `https://api.security.microsoft.com` *(ou `https://api.securitycenter.microsoft.com` em tenants legados)* — Defender for Endpoint API
+- `https://api.securitycenter.microsoft.com` *(ou `https://api.security.microsoft.com` conforme `DEFENDER_API_AUDIENCE`)* — Defender for Endpoint API
 - `https://api.loganalytics.azure.com` — Execução de consultas KQL e metadados do Log Analytics
 - `https://management.azure.com` — API Azure Resource Manager (Microsoft Sentinel e verificação de Workbooks)
 
@@ -465,7 +465,7 @@ Guias aprofundados: [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md) e [docs/PER
 | `AZURE_RESOURCE_GROUP` | Para ARM Sentinel | *(vazio)* | Nome do Resource Group do Workspace do Sentinel. |
 | `SENTINEL_WORKSPACE_NAME` | Para ARM Sentinel | *(vazio)* | Nome textual do Log Analytics Workspace conectado ao Sentinel. |
 | `SENTINEL_API_VERSION` | Não | `2025-09-01` | Versão da API ARM `Microsoft.SecurityInsights`. Mantenha o padrão. |
-| `DEFENDER_API_AUDIENCE` | Não | `https://api.security.microsoft.com/.default` | Audience OAuth 2.0 do MDE. Aceita também o endpoint legado `https://api.securitycenter.microsoft.com/.default`. |
+| `DEFENDER_API_AUDIENCE` | Não | `https://api.securitycenter.microsoft.com/.default` | Audience OAuth 2.0 do MDE (`WindowsDefenderATP`). Aceita também `https://api.security.microsoft.com/.default` quando aplicável. |
 
 #### C. Servidor MCP, Controles Operacionais, Segurança e Auditoria
 
@@ -496,9 +496,9 @@ Guias aprofundados: [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md) e [docs/PER
 > As variáveis `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_SUBSCRIPTION_ID` e `SENTINEL_WORKSPACE_ID` passam por validação estrita de formato UUID (`xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`). Se você não for utilizar uma variável opcional, **deixe-a totalmente em branco após o `=`** (nunca escreva textos como `<meu-id>` ou `nao-usado`).
 
 ```ini
-# --- Microsoft Entra ID -------------------------------------------------------
-AZURE_TENANT_ID=SEU-ID
-AZURE_CLIENT_ID=SEU-ID
+# --- Microsoft Entra ID (obrigatórios para autenticação ao vivo; UUIDs fictícios de exemplo) ---
+AZURE_TENANT_ID=11111111-1111-1111-1111-111111111111
+AZURE_CLIENT_ID=aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
 
 # Opção A: Client Secret (copie o VALUE do portal, nunca o Secret ID)
 AZURE_CLIENT_SECRET=coloque_aqui_o_VALUE_do_client_secret
@@ -508,15 +508,17 @@ AZURE_CLIENT_CERT_PATH=
 AZURE_CLIENT_CERT_THUMBPRINT=
 AZURE_CLIENT_CERT_PASSWORD=
 
-# --- Microsoft Sentinel & Log Analytics (deixe vazio se usar apenas Defender) --
-AZURE_SUBSCRIPTION_ID=SEU-ID
-AZURE_RESOURCE_GROUP=SEU-GRUPO
-SENTINEL_WORKSPACE_ID=SEU-ID
-SENTINEL_WORKSPACE_NAME=SEU-WORKSPACE
+# --- Microsoft Sentinel & Log Analytics (opcionais; deixe vazio se usar apenas Defender) --
+# Quando utilizar Sentinel/KQL, preencha UUIDs válidos para AZURE_SUBSCRIPTION_ID e
+# SENTINEL_WORKSPACE_ID, além dos nomes do Resource Group e do Workspace:
+AZURE_SUBSCRIPTION_ID=
+AZURE_RESOURCE_GROUP=
+SENTINEL_WORKSPACE_ID=
+SENTINEL_WORKSPACE_NAME=
 SENTINEL_API_VERSION=2025-09-01
 
 # --- Microsoft Defender for Endpoint ------------------------------------------
-DEFENDER_API_AUDIENCE=https://api.security.microsoft.com/.default
+DEFENDER_API_AUDIENCE=https://api.securitycenter.microsoft.com/.default
 
 # --- Servidor MCP e Controles de Segurança ------------------------------------
 MCP_SERVER_NAME=MCP-Microsoft-Security
@@ -1086,7 +1088,7 @@ mcp-microsoft-defender-xdr-sentinel/
 | **`CONFIGURATION_ERROR`** (`must be a valid UUID string` ou `ENABLE_READ_ONLY`) | Texto inválido em variável UUID (`AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_SUBSCRIPTION_ID`, `SENTINEL_WORKSPACE_ID`), arquivo `.pem` ausente ou `ENABLE_READ_ONLY=false`. | Preencha um UUID válido ou deixe a variável **totalmente vazia** (`VAR=`). Mantenha `ENABLE_READ_ONLY=true` e rode `uv run python scripts/validate_config.py`. |
 | **HTTP `401` / `AUTHENTICATION_ERROR` (`AADSTS7000215`)** | Foi copiado o **Secret ID** (formato UUID) em vez do **Secret Value**, ou o Client Secret expirou. | No Entra ID → *Certificates & secrets → Client secrets*, crie um novo segredo, copie a coluna **Value** e atualize `AZURE_CLIENT_SECRET` no `.env`. |
 | **HTTP `401` (`AADSTS700027` / erro ao carregar PEM)** | Divergência entre a chave privada `.pem` local e o certificado público enviado ao Entra ID, ou senha incorreta. | Confira se `AZURE_CLIENT_CERT_THUMBPRINT` corresponde ao certificado `.crt`/`.cer` enviado ao Entra ID e se `AZURE_CLIENT_CERT_PATH` aponta para a chave privada PEM. |
-| **HTTP `403` no Graph ou Defender for Endpoint (`AUTHORIZATION_ERROR`)** | Permissões adicionadas como *Delegated* em vez de **Application permissions**, ausência das permissões `WindowsDefenderATP`, ou falta de **Grant admin consent**. | Em *API permissions*, confirme que todas são do tipo **Application**, clique em **`✔ Grant admin consent`** e **reinicie o servidor/cliente MCP** para renovar os tokens em cache. *(Em tenants MDE legados, teste `DEFENDER_API_AUDIENCE=https://api.securitycenter.microsoft.com/.default`)*. |
+| **HTTP `403` no Graph ou Defender for Endpoint (`AUTHORIZATION_ERROR`)** | Permissões adicionadas como *Delegated* em vez de **Application permissions**, ausência das permissões `WindowsDefenderATP`, falta de **Grant admin consent**, ou audiência MDE incompatível. | Em *API permissions*, confirme que todas são do tipo **Application**, clique em **`✔ Grant admin consent`**, confirme `DEFENDER_API_AUDIENCE=https://api.securitycenter.microsoft.com/.default` no `.env` e **reinicie o servidor/cliente MCP** para renovar os tokens em cache. |
 | **HTTP `403` no Sentinel ou Log Analytics** | O App Registration não recebeu os papéis Azure RBAC no Workspace, ou o RBAC ainda está propagando. | No Portal Azure → *Log Analytics Workspace → Access control (IAM) → Add role assignment*, atribua **`Log Analytics Reader`** e **`Microsoft Sentinel Reader`** ao App Registration e aguarde até 5 minutos. |
 | **HTTP `404` / `NOT_FOUND` no Sentinel / Log Analytics** | `SENTINEL_WORKSPACE_ID` foi preenchido com o nome do workspace em vez do GUID, ou `AZURE_RESOURCE_GROUP` / `SENTINEL_WORKSPACE_NAME` estão incorretos. | Na tela *Overview* do Log Analytics Workspace, copie o **Workspace ID (GUID)** para `SENTINEL_WORKSPACE_ID` e o **nome** do recurso para `SENTINEL_WORKSPACE_NAME`. |
 | **`VALIDATION_ERROR` ou `READ_ONLY_VIOLATION` ao rodar ferramenta** | `timespan` fora do padrão ISO-8601 (ex.: `7d`), `severity="Critical"` em `get_sentinel_incidents`, ou comando KQL iniciado por ponto (`.show`, `.drop`). | Use `timespan` ISO-8601 (`PT24H`, `P7D`), `severity="High"` para incidentes do Sentinel, e envie apenas queries KQL tabulares de leitura. |

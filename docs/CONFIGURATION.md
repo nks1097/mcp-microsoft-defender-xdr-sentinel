@@ -44,7 +44,7 @@ Configuration is loaded via `pydantic-settings` from environment variables or `.
 | `SENTINEL_WORKSPACE_ID` | For Sentinel KQL | `None` | Log Analytics Workspace GUID (Customer ID). |
 | `SENTINEL_WORKSPACE_NAME` | For Sentinel ARM | `None` | Log Analytics / Sentinel workspace resource name. |
 | `SENTINEL_API_VERSION` | No | `2025-09-01` | `Microsoft.SecurityInsights` ARM REST API version. |
-| `DEFENDER_API_AUDIENCE` | No | `https://api.security.microsoft.com/.default` | MDE OAuth2 audience (`api.security.microsoft.com` or legacy `api.securitycenter.microsoft.com`). |
+| `DEFENDER_API_AUDIENCE` | No | `https://api.securitycenter.microsoft.com/.default` | MDE OAuth2 audience (`api.securitycenter.microsoft.com` for `WindowsDefenderATP`, or `api.security.microsoft.com`). |
 | `MCP_SERVER_NAME` | No | `MCP-Microsoft-Security` | Server name advertised in MCP handshake. |
 | `MCP_TRANSPORT` | No | `stdio` | Transport: `stdio` or `streamable-http`. |
 | `MCP_HOST` | HTTP only | `127.0.0.1` | Bind host for `streamable-http`. |

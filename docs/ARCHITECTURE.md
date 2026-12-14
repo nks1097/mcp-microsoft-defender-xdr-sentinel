@@ -18,7 +18,7 @@
    - `CredentialProvider`: prioritizes `CertificateCredentialProvider` over `ClientSecretCredentialProvider`, with a documented `KeyVaultCredentialProvider` extension point.
    - `TokenManager` + `EntraIDAuthProvider`: maintains **four completely isolated** `msal.ConfidentialClientApplication` instances and token caches:
      - `microsoft_graph` -> `https://graph.microsoft.com/.default`
-     - `defender_for_endpoint` -> `https://api.security.microsoft.com/.default` (or legacy `api.securitycenter.microsoft.com/.default`)
+     - `defender_for_endpoint` -> `https://api.securitycenter.microsoft.com/.default` (or `https://api.security.microsoft.com/.default`)
      - `azure_log_analytics` -> `https://api.loganalytics.io/.default`
      - `azure_management` -> `https://management.azure.com/.default`
 

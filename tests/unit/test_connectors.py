@@ -32,33 +32,35 @@ def _build_respx_router() -> respx.MockRouter:
         200, json=fx.GRAPH_HUNTING_RESULT
     )
 
-    # Defender for Endpoint
-    router.get("https://api.security.microsoft.com/api/machines").respond(200, json=fx.MDE_MACHINES)
-    router.get("https://api.security.microsoft.com/api/machines/mde-dev-01").respond(
+    # Defender for Endpoint (default securitycenter audience)
+    router.get("https://api.securitycenter.microsoft.com/api/machines").respond(
+        200, json=fx.MDE_MACHINES
+    )
+    router.get("https://api.securitycenter.microsoft.com/api/machines/mde-dev-01").respond(
         200, json=fx.MDE_MACHINES["value"][0]
     )
-    router.get("https://api.security.microsoft.com/api/machines/mde-dev-01/alerts").respond(
+    router.get("https://api.securitycenter.microsoft.com/api/machines/mde-dev-01/alerts").respond(
         200, json={"value": [{"id": "mde-alert-1", "title": "Suspicious script"}]}
     )
     router.get(
-        "https://api.security.microsoft.com/api/machines/mde-dev-01/vulnerabilities"
+        "https://api.securitycenter.microsoft.com/api/machines/mde-dev-01/vulnerabilities"
     ).respond(200, json=fx.MDE_VULNERABILITIES)
     router.get(
-        "https://api.security.microsoft.com/api/vulnerabilities/machinesVulnerabilities"
+        "https://api.securitycenter.microsoft.com/api/vulnerabilities/machinesVulnerabilities"
     ).respond(200, json=fx.MDE_VULNERABILITIES)
     router.get(
-        "https://api.security.microsoft.com/api/machines/mde-dev-01/recommendations"
+        "https://api.securitycenter.microsoft.com/api/machines/mde-dev-01/recommendations"
     ).respond(200, json=fx.MDE_RECOMMENDATIONS)
-    router.get("https://api.security.microsoft.com/api/recommendations").respond(
+    router.get("https://api.securitycenter.microsoft.com/api/recommendations").respond(
         200, json=fx.MDE_RECOMMENDATIONS
     )
-    router.get("https://api.security.microsoft.com/api/exposureScore/ByMachineGroups").respond(
-        200, json=fx.MDE_EXPOSURE_GROUPS
-    )
-    router.get("https://api.security.microsoft.com/api/indicators").respond(
+    router.get(
+        "https://api.securitycenter.microsoft.com/api/exposureScore/ByMachineGroups"
+    ).respond(200, json=fx.MDE_EXPOSURE_GROUPS)
+    router.get("https://api.securitycenter.microsoft.com/api/indicators").respond(
         200, json=fx.MDE_INDICATORS
     )
-    router.get("https://api.security.microsoft.com/api/indicators/ind-500").respond(
+    router.get("https://api.securitycenter.microsoft.com/api/indicators/ind-500").respond(
         200, json=fx.MDE_INDICATORS["value"][0]
     )
 
@@ -207,7 +209,7 @@ async def test_threat_intelligence_connector_handles_partial_errors(
     try:
         with _build_respx_router() as router:
             # Simulate missing Ti.Read.All on MDE while Graph TI still works
-            router.get("https://api.security.microsoft.com/api/indicators").respond(403)
+            router.get("https://api.securitycenter.microsoft.com/api/indicators").respond(403)
             ip_rep = await ctx.threat_intelligence.search_ip_reputation("203.0.113.45")
             assert ip_rep["graph_reputation"]["classification"] == "malicious"
             assert len(ip_rep["passive_dns_reverse"]) == 1

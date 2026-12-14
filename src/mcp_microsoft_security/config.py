@@ -57,9 +57,9 @@ class Settings(BaseSettings):
     sentinel_workspace_name: str | None = Field(default=None, alias="SENTINEL_WORKSPACE_NAME")
     sentinel_api_version: str = Field(default="2025-09-01", alias="SENTINEL_API_VERSION")
 
-    # Defender for Endpoint audience (public default)
+    # Defender for Endpoint audience (WindowsDefenderATP default)
     defender_api_audience: str = Field(
-        default="https://api.security.microsoft.com/.default",
+        default="https://api.securitycenter.microsoft.com/.default",
         alias="DEFENDER_API_AUDIENCE",
     )
 

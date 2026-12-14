@@ -25,7 +25,7 @@ O servidor suporta operação modular. Você **não** precisa ter todos os produ
 A estação do analista ou servidor onde o MCP executa deve alcançar via HTTPS (`443`):
 - `https://login.microsoftonline.com` (Autenticação OAuth 2.0 Microsoft Entra ID)
 - `https://graph.microsoft.com` (Microsoft Graph Security & Defender XDR)
-- `https://api.security.microsoft.com` (ou legado `https://api.securitycenter.microsoft.com` — Defender for Endpoint)
+- `https://api.securitycenter.microsoft.com` (e/ou `https://api.security.microsoft.com` — Defender for Endpoint)
 - `https://api.loganalytics.azure.com` (Azure Monitor Logs / Consultas KQL do Sentinel)
 - `https://management.azure.com` (Azure Resource Manager — Sentinel REST API & Workbooks)
 

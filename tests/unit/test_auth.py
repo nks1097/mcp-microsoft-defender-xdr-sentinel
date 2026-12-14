@@ -61,7 +61,8 @@ def test_scopes_are_strictly_separated_per_service() -> None:
     scopes = {svc: get_scopes_for_service(svc, cfg)[0] for svc in MicrosoftService}
     assert scopes[MicrosoftService.GRAPH] == "https://graph.microsoft.com/.default"
     assert (
-        scopes[MicrosoftService.DEFENDER_ENDPOINT] == "https://api.security.microsoft.com/.default"
+        scopes[MicrosoftService.DEFENDER_ENDPOINT]
+        == "https://api.securitycenter.microsoft.com/.default"
     )
     assert scopes[MicrosoftService.LOG_ANALYTICS] == "https://api.loganalytics.io/.default"
     assert scopes[MicrosoftService.AZURE_MANAGEMENT] == "https://management.azure.com/.default"

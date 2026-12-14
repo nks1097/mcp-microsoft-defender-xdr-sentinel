@@ -155,15 +155,15 @@ Para garantir isolamento criptográfico e evitar vazamento cruzado de tokens ent
 | Enum Interno (`MicrosoftService`) | Identificador de Serviço | Endpoint REST Alvo | Escopo OAuth 2.0 (`/.default`) | Ferramentas que Utilizam |
 |---|---|---|---|---|
 | `MicrosoftService.GRAPH` | `microsoft_graph` | `https://graph.microsoft.com/v1.0` | `https://graph.microsoft.com/.default` | Alertas e Incidentes Defender XDR, Advanced Hunting, Graph Threat Intelligence, Dashboard XDR |
-| `MicrosoftService.DEFENDER_ENDPOINT` | `defender_for_endpoint` | `https://api.security.microsoft.com` | `https://api.security.microsoft.com/.default` *(configurável via `DEFENDER_API_AUDIENCE`)* | Máquinas MDE, Alertas de Máquina, Vulnerabilidades TVM, Recomendações, Exposure Score, IOCs Customizados |
+| `MicrosoftService.DEFENDER_ENDPOINT` | `defender_for_endpoint` | `https://api.securitycenter.microsoft.com` | `https://api.securitycenter.microsoft.com/.default` *(configurável via `DEFENDER_API_AUDIENCE`)* | Máquinas MDE, Alertas de Máquina, Vulnerabilidades TVM, Recomendações, Exposure Score, IOCs Customizados |
 | `MicrosoftService.LOG_ANALYTICS` | `azure_log_analytics` | `https://api.loganalytics.azure.com/v1` | `https://api.loganalytics.io/.default` | `run_sentinel_query`, `get_sentinel_tables`, fallback KQL de incidentes, métricas KQL do Dashboard SOC |
 | `MicrosoftService.AZURE_MANAGEMENT` | `azure_management` | `https://management.azure.com` | `https://management.azure.com/.default` | Incidentes Sentinel ARM, Analytics Rules, Entities, `check_workbook_publish_readiness` |
 
 ### Detalhes Técnicos Importantes sobre as Audiências
 
-1. **`DEFENDER_API_AUDIENCE` (Público vs Legado no MDE):**
-   - O padrão moderno da nuvem pública Microsoft é `https://api.security.microsoft.com/.default`.
-   - Alguns tenants antigos ou registros legados de `WindowsDefenderATP` exigem a audiência `https://api.securitycenter.microsoft.com/.default`. O validador de configuração aceita exclusivamente esses dois valores oficiais.
+1. **`DEFENDER_API_AUDIENCE` (Padrão `WindowsDefenderATP` vs Unificado no MDE):**
+   - O padrão do projeto é `https://api.securitycenter.microsoft.com/.default`, que corresponde ao recurso OAuth 2.0 utilizado pelo aplicativo corporativo **`WindowsDefenderATP`** no Entra ID (garantindo que os `roles` como `Machine.Read.All` e `Score.Read.All` sejam incluídos no token).
+   - Caso seu tenant utilize permissões mapeadas para o recurso unificado, também é aceito `https://api.security.microsoft.com/.default`. O validador de configuração aceita exclusivamente esses dois valores oficiais.
 2. **Diferença de domínio no Log Analytics (`api.loganalytics.io` vs `api.loganalytics.azure.com`):**
    - No Azure Monitor Logs, o endpoint HTTPS de consulta é `https://api.loganalytics.azure.com/v1/workspaces/{workspaceId}/query`, porém o **recurso/audiência OAuth 2.0** registrado no Entra ID é `https://api.loganalytics.io/.default`. O `TokenManager` gerencia essa separação automaticamente.
 

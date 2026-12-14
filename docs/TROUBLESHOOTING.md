@@ -70,7 +70,7 @@ Para inspecionar detalhes adicionais sem expor segredos (todos os tokens são re
   1. **Permissões do `WindowsDefenderATP` ausentes:** As permissões de endpoint (`Machine.Read.All`, `Alert.Read.All`, `Vulnerability.Read.All`, `SecurityRecommendation.Read.All`, `Score.Read.All`, `Ti.Read.All`) **não** ficam dentro de *Microsoft Graph*. No Entra ID, vá em **API permissions → + Add a permission → aba `APIs my organization uses` → busque `WindowsDefenderATP` → Application permissions** (veja o guia passo a passo em [PERMISSIONS.md](PERMISSIONS.md)).
   2. **Permissões `Delegated` em vez de `Application`:** Confirme na coluna **Type** de *API permissions* que todas estão como **`Application`**. Permissões `Delegated` não são incluídas em tokens de *Client Credentials*.
   3. **Falta de Admin Consent:** Clique no botão **`✓ Grant admin consent for <Seu Tenant>`** até que todas as permissões exibam o check verde *Granted*.
-  4. **Audiência legada do MDE:** Em tenants MDE mais antigos, altere no `.env`:
+  4. **Audiência MDE incorreta (`DEFENDER_API_AUDIENCE`):** Quando as permissões são concedidas em `WindowsDefenderATP`, o recurso OAuth 2.0 esperado é `https://api.securitycenter.microsoft.com/.default` (padrão atual do projeto). Confirme no `.env`:
      ```dotenv
      DEFENDER_API_AUDIENCE=https://api.securitycenter.microsoft.com/.default
      ```
