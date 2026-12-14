@@ -253,7 +253,7 @@ Escolha **uma** das duas opções abaixo (em produção, o código prioriza auto
 > - Copie imediatamente a coluna **Value** e cole em `AZURE_CLIENT_SECRET` no `.env` (o *Value* nunca mais será exibido após sair da tela!).
 > - **NUNCA copie a coluna `Secret ID`** (que possui formato UUID `xxxxxxxx-xxxx-...`). Colar o *Secret ID* no `.env` resultará em falha de autenticação HTTP 401.
 
-![Microsoft Entra ID Client Secret](docs/images/03-client-secret.png)
+![Microsoft Entra ID Client Secret](docs/images/2.1.png)
 
 #### Opção 2B — Certificado X.509 (Recomendado para Produção)
 
