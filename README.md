@@ -232,7 +232,7 @@ Siga os **5 passos** abaixo exatamente na ordem apresentada para registrar o apl
 > [!NOTE]
 > O **Object ID** (*ID do Objeto*) exibido nessa página identifica o objeto de registro do aplicativo no diretório e **não** deve ser utilizado como `AZURE_CLIENT_ID`.
 
-![Microsoft Entra ID App Registration](docs/images/02-entra-app-registration.png)
+![Microsoft Entra ID App Registration](docs/images/1.1.png)
 
 ---
 
@@ -412,7 +412,7 @@ Remove-Item ".\mcp-client-temp.pfx" -Force
 
 7. Confirme na lista **Atribuições de funções** (*Role assignments*) do Workspace que o aplicativo aparece como **Principal de serviço** com a função atribuída:
 
-![Azure RBAC - Workspace IAM](docs/images/06-azure-rbac-workspace.png)
+![Azure RBAC - Workspace IAM](docs/images/12.1.png)
 
 *(Nota: o Azure RBAC pode levar de **2 a 5 minutos** para propagar após a atribuição. O papel **`Workbook Contributor`** NÃO é necessário para o servidor MCP, sendo exigido apenas para o administrador ou pipeline que optar por publicar o Workbook via Azure CLI `az deployment group create`).*
 
@@ -422,7 +422,7 @@ Remove-Item ".\mcp-client-temp.pfx" -Force
 
 Ainda no **Portal Azure** (`https://portal.azure.com`), dentro do seu **Log Analytics Workspace**, clique em **Overview** (*Visão geral* / *Descrição geral*) no menu lateral esquerdo e copie os 4 valores abaixo para o `.env`:
 
-![Microsoft Sentinel Log Analytics Workspace](docs/images/01-sentinel-workspace.png)
+![Microsoft Sentinel Log Analytics Workspace](docs/images/13.png)
 
 | Variável no `.env` | Campo na tela *Overview* do Log Analytics Workspace | Formato Esperado |
 |---|---|---|
