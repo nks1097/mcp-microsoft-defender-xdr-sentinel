@@ -222,7 +222,8 @@ Siga os **5 passos** abaixo exatamente na ordem apresentada para registrar o apl
    - **Supported account types**: marque **Accounts in this organizational directory only (Single tenant)** ou em **Portugues**: **Somente locatário único** .
    - **Redirect URI**: **deixe em branco** (o servidor autentica como serviço/daemon via *OAuth 2.0 Client Credentials*).
 5. Clique em **Register** (*Registrar*).
-IMAGEM
+
+![Microsoft Entra ID App Registration](docs/images/1.png)
 
 6. Você será direcionado para a tela **Overview** (*Visão geral*) do aplicativo. Copie os dois códigos UUID exibidos no topo para o seu `.env`:
    - **Directory (tenant) ID** / **ID do diretório (locatário)** → cole em `AZURE_TENANT_ID`
@@ -244,6 +245,8 @@ Escolha **uma** das duas opções abaixo (em produção, o código prioriza auto
 1. Dentro do seu App Registration, clique em **Certificates & secrets** (*Certificados e segredos*) no menu lateral.
 2. Abra a aba **Client secrets** (*Segredos do cliente*) e clique em **+ New client secret** (*Novo segredo do cliente*).
 3. Informe uma descrição (ex.: `MCP SOC Read-Only`) e o prazo de expiração desejado, depois clique em **Add** (*Adicionar*).
+
+![Microsoft Entra ID App Registration](docs/images/2.png)
 
 > [!WARNING]
 > **ERRO MAIS COMUM (`AADSTS7000215`):** Após clicar em *Add*, o portal exibirá duas colunas: **Value** (*Valor*) e **Secret ID** (*ID do segredo*).
@@ -311,7 +314,15 @@ Remove-Item ".\mcp-client-temp.pfx" -Force
 
 #### Acesse: Registros de aplicativo → MCP-Microsoft-Security → Permissões de API → Adicionar uma permissão → Microsoft Graph → Permissões de aplicativo.
 
-#### Pesquise e adicione as quatro permissões acima.
+![Microsoft Entra ID App Registration](docs/images/3.png)
+
+![Microsoft Entra ID App Registration](docs/images/4.png)
+
+![Microsoft Entra ID App Registration](docs/images/5.png)
+
+#### Pesquise e adicione as 5 permissões.
+
+![Microsoft Entra ID App Registration](docs/images/6.png)
 
 #### Depois clique em Conceder consentimento do administrador
 
@@ -346,6 +357,10 @@ Remove-Item ".\mcp-client-temp.pfx" -Force
    - `SecurityRecommendation.Read.All`
    - `Ti.Read.All`
    - `Vulnerability.Read.All`
+
+![Microsoft Entra ID App Registration](docs/images/7.png)
+
+![Microsoft Entra ID App Registration](docs/images/8.png)
      
 6. Clique em **Add permissions**.
 
@@ -356,6 +371,8 @@ Remove-Item ".\mcp-client-temp.pfx" -Force
 3. Confira se **todas** as permissões configuradas exibem o selo verde **`Granted for <Seu Tenant>`** (*Concedido para...*) na coluna **Status**. *(Caso apareça `User.Read` como permissão delegada criada automaticamente pelo portal, ela não substitui as permissões de aplicação utilizadas pelo MCP e não é necessária para o servidor).*
 
 ![Microsoft Entra API Permissions](docs/images/05-api-permissions.jpg)
+
+![Microsoft Entra ID App Registration](docs/images/9.png)
 
 ---
 
@@ -370,6 +387,9 @@ Remove-Item ".\mcp-client-temp.pfx" -Force
 2. Na barra de busca superior, pesquise por **Log Analytics workspaces** ou **Grupos de recursos** e Localize o grupo de recursos do Sentinel.
 3. No menu lateral esquerdo do Workspace, clique em **Access control (IAM)** (*Controle de acesso (IAM)*).
 4. Clique em **+ Add** → **Add role assignment** (*Adicionar atribuição de função*).
+
+![Microsoft Entra ID App Registration](docs/images/10.png)
+
 5. Na aba **Role** (*Função* → *Job function roles*), atribua os seguintes papéis de leitura ao seu aplicativo:
    - **`Log Analytics Reader`** *(Leitor do Log Analytics)* — **Obrigatório** para consultas KQL (`run_sentinel_query`), metadados (`get_sentinel_tables`) e métricas do Dashboard.
    - **`Microsoft Sentinel Reader`** *(Leitor do Microsoft Sentinel)* — **Obrigatório** para listar incidentes, entidades e regras analíticas via API ARM.
@@ -377,10 +397,16 @@ Remove-Item ".\mcp-client-temp.pfx" -Force
 6. Para atribuir cada papel:
    - Na aba **Função**, pesquise por `Leitor do Microsoft Sentinel` e selecione **`Leitor do Microsoft Sentinel`** (*Microsoft Sentinel Reader*). Clique em **Next** (*Seguinte*).
 
+![Microsoft Entra ID App Registration](docs/images/11.png)
+   
+
 ![Azure RBAC - Sentinel Reader Role](docs/images/08-azure-rbac-sentinel-role.png)
 
    - Em **Assign access to** (*Atribuir acesso a*), mantenha **User, group, or service principal** (*Utilizador, grupo ou principal de serviço*).
    - Clique em **+ Select members** (*Selecionar membros*), **digite o nome exato do seu App Registration** (ex.: `MCP-Microsoft-Security`), selecione o Service Principal correspondente e clique em **Review + assign** (*Rever + atribuir*).
+
+![Microsoft Entra ID App Registration](docs/images/12.png)
+
 
 ![Azure RBAC - Select Service Principal](docs/images/07-azure-rbac-select-member.png)
 
