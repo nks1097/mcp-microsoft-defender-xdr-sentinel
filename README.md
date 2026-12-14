@@ -215,13 +215,15 @@ Siga os **5 passos** abaixo exatamente na ordem apresentada para registrar o apl
 ### Passo 1: Criar o App Registration no Microsoft Entra ID
 
 1. Acesse o centro de administração do **Microsoft Entra** em `https://entra.microsoft.com` (ou acesse `https://portal.azure.com` e busque por **Microsoft Entra ID**).
-2. No menu lateral esquerdo, expanda **Applications** (*Aplicativos* / *Identidade → Aplicativos*) e clique em **App registrations** (*Registros de aplicativo*).
+2. No menu lateral esquerdo, expanda **Applications** ou **Registrar um aplicativo** (*Aplicativos* / *Identidade → Aplicativos*) e clique em **App registrations** (*Registros de aplicativo*).
 3. Clique em **+ New registration** (*Novo registro*) no topo.
 4. Preencha os campos:
    - **Name**: `mcp-microsoft-security-readonly` (ou nome conforme padrão da sua empresa).
-   - **Supported account types**: marque **Accounts in this organizational directory only (Single tenant)**.
+   - **Supported account types**: marque **Accounts in this organizational directory only (Single tenant)** ou em **Portugues**: **Somente locatário único** .
    - **Redirect URI**: **deixe em branco** (o servidor autentica como serviço/daemon via *OAuth 2.0 Client Credentials*).
 5. Clique em **Register** (*Registrar*).
+IMAGEM
+
 6. Você será direcionado para a tela **Overview** (*Visão geral*) do aplicativo. Copie os dois códigos UUID exibidos no topo para o seu `.env`:
    - **Directory (tenant) ID** / **ID do diretório (locatário)** → cole em `AZURE_TENANT_ID`
    - **Application (client) ID** / **ID do aplicativo (cliente)** → cole em `AZURE_CLIENT_ID`
@@ -306,15 +308,26 @@ Remove-Item ".\mcp-client-temp.pfx" -Force
 > [!IMPORTANT]
 > Selecione sempre **Application permissions** (*Permissões de aplicativo*). **NUNCA selecione *Delegated permissions***, pois o servidor MCP executa sem login interativo de usuário.
 
+
+#### Acesse: Registros de aplicativo → MCP-Microsoft-Security → Permissões de API → Adicionar uma permissão → Microsoft Graph → Permissões de aplicativo.
+
+#### Pesquise e adicione as quatro permissões acima.
+
+#### Depois clique em Conceder consentimento do administrador
+
+
 #### 3.1. Permissões do Microsoft Graph (Defender XDR & Threat Intelligence)
 
 1. No menu lateral do App Registration, clique em **API permissions** (*Permissões de API*) → **+ Add a permission** (*Adicionar uma permissão*).
 2. Clique no card **Microsoft Graph** → clique em **Application permissions** (*Permissões de aplicativo*).
 3. Pesquise e marque exatamente estas **4 permissões somente leitura**:
+
    - `SecurityAlert.Read.All`
    - `SecurityIncident.Read.All`
    - `ThreatHunting.Read.All`
    - `ThreatIntelligence.Read.All`
+   - `ThreatIndicators.Read.All`
+     
 4. Clique em **Add permissions** (*Adicionar permissões*).
 
 #### 3.2. Permissões do Microsoft Defender for Endpoint (`WindowsDefenderATP`)
@@ -326,12 +339,14 @@ Remove-Item ".\mcp-client-temp.pfx" -Force
 3. Na caixa de pesquisa, digite **`WindowsDefenderATP`** (ou **`Microsoft Defender for Endpoint`**) e clique no resultado exibido.
 4. Clique em **Application permissions** (*Permissões de aplicativo*).
 5. Expanda as categorias e marque exatamente estas **6 permissões somente leitura**:
+
    - `Alert.Read.All`
    - `Machine.Read.All`
    - `Score.Read.All`
    - `SecurityRecommendation.Read.All`
    - `Ti.Read.All`
    - `Vulnerability.Read.All`
+     
 6. Clique em **Add permissions**.
 
 #### 3.3. Conceder Consentimento do Administrador (Obrigatório!)
@@ -352,7 +367,7 @@ Remove-Item ".\mcp-client-temp.pfx" -Force
 > **Onde configurar permissões do Sentinel?** O acesso ao Microsoft Sentinel e ao Log Analytics **NÃO é configurado em `API permissions` no Entra ID**! Ele funciona por meio de papéis **Azure RBAC (IAM)** atribuídos diretamente no Log Analytics Workspace (ou no seu Resource Group) dentro do Portal Azure.
 
 1. Acesse o **Portal Azure** em `https://portal.azure.com`.
-2. Na barra de busca superior, pesquise por **Log Analytics workspaces** e clique no Workspace utilizado pelo seu Microsoft Sentinel.
+2. Na barra de busca superior, pesquise por **Log Analytics workspaces** ou **Grupos de recursos** e Localize o grupo de recursos do Sentinel.
 3. No menu lateral esquerdo do Workspace, clique em **Access control (IAM)** (*Controle de acesso (IAM)*).
 4. Clique em **+ Add** → **Add role assignment** (*Adicionar atribuição de função*).
 5. Na aba **Role** (*Função* → *Job function roles*), atribua os seguintes papéis de leitura ao seu aplicativo:
@@ -360,7 +375,7 @@ Remove-Item ".\mcp-client-temp.pfx" -Force
    - **`Microsoft Sentinel Reader`** *(Leitor do Microsoft Sentinel)* — **Obrigatório** para listar incidentes, entidades e regras analíticas via API ARM.
    - **`Workbook Reader`** *(Opcional)* — Recomendado caso utilize `check_workbook_publish_readiness` para inspecionar Workbooks compartilhados no Resource Group *(atribua no escopo do **Resource Group** do Workspace)*.
 6. Para atribuir cada papel:
-   - Na aba **Função**, pesquise por `Sentinel` (ou `Log Analytics`) e selecione **`Leitor do Microsoft Sentinel`** (*Microsoft Sentinel Reader*) — **não** selecione papéis administrativos como *Contribuidor do Microsoft Sentinel*. Clique em **Next** (*Seguinte*).
+   - Na aba **Função**, pesquise por `Leitor do Microsoft Sentinel` e selecione **`Leitor do Microsoft Sentinel`** (*Microsoft Sentinel Reader*). Clique em **Next** (*Seguinte*).
 
 ![Azure RBAC - Sentinel Reader Role](docs/images/08-azure-rbac-sentinel-role.png)
 
@@ -385,10 +400,10 @@ Ainda no **Portal Azure** (`https://portal.azure.com`), dentro do seu **Log Anal
 
 | Variável no `.env` | Campo na tela *Overview* do Log Analytics Workspace | Formato Esperado |
 |---|---|---|
-| `AZURE_SUBSCRIPTION_ID` | **Subscription ID** (*ID da assinatura*) | UUID / GUID (ex.: `22222222-2222-2222-2222-222222222222`) |
+| `AZURE_SUBSCRIPTION_ID` | **Subscription ID** (*ID da Subscrição*) | UUID / GUID (ex.: `22222222-2222-2222-2222-222222222222`) |
 | `AZURE_RESOURCE_GROUP` | **Resource group** (*Grupo de recursos*) | Texto (ex.: `rg-soc-producao`) |
-| `SENTINEL_WORKSPACE_ID` | **Workspace ID** (*ID do espaço de trabalho*) | **UUID / GUID** (ex.: `33333333-3333-3333-3333-333333333333`) |
-| `SENTINEL_WORKSPACE_NAME` | **Nome do Workspace** (título no topo da página) | Texto (ex.: `law-soc-producao`) |
+| `SENTINEL_WORKSPACE_ID` | **Workspace ID** (*ID da área de trabalho*) | **UUID / GUID** (ex.: `33333333-3333-3333-3333-333333333333`) |
+| `SENTINEL_WORKSPACE_NAME` | **Nome do Workspace** (Nome da Área de Trabalho) | Texto (ex.: `law-soc-producao`) |
 
 > [!WARNING]
 > **Não confunda `SENTINEL_WORKSPACE_ID` com `SENTINEL_WORKSPACE_NAME`!**
