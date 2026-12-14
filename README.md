@@ -654,6 +654,9 @@ Abra a configuração MCP do Antigravity IDE:
   }
 }
 ```
+![Microsoft Sentinel Log Analytics Workspace](docs/images/14.png)
+
+imagem exemplo de configuração no antigravity ide
 
 **Linux / macOS:**
 ```json
